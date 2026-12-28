@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [Agent 接入](docs/USAGE.md) · [命令行与 MCP](docs/接口.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
 
+**[打开网页版，直接用音乐制作游戏](https://apwanlan.github.io/rhythm-market/)**　·　[下载离线制作器](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html)
+
 **把一首本地音乐变成一份可离线玩的 HTML 音游。** 旋律上行时选上升，下行时选下降。屏障扫过彩色地格，连中 6 格后歌名和赛道边线变紫，连击状态持续超过 5 秒后变金。
 
 <p align="center">
@@ -20,6 +22,12 @@ Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio · HTML / CSS / JavaScript
 
 > 插件包不附带歌曲。生成的 HTML、转发包和 iPhone 工程都内含可提取的音频。请使用有权处理的素材，转发前确认有相应的传播权限。生成文件不会自动发送给他人。
+
+## 在浏览器中制作
+
+点“选择音乐”，选一首 3 秒至 6 分钟、最大 50 MB 的本地音频，推荐 MP3 或 WAV。分析完成后点“试玩”，也可以下载单文件 HTML 或转发 ZIP。无需安装程序、配置 Agent 或提供 API 密钥。手机上可以直接在网页内试玩。
+
+音乐在本机分析，不会上传。网页导出会保留原始音频和元数据，分享前请确认内容与权限。变速会改变音高。更多格式、手机打开方法和构建步骤见[网页版说明](https://github.com/apwanlan/rhythm-market/blob/main/web/README.md)。
 
 ## 第一次使用
 
@@ -154,7 +162,7 @@ sh install.sh
 
 遇到连接失败，检查设备是否能互访，以及防火墙是否允许该程序在专用网络接收连接。校园网或访客网络可能隔离设备，可以尝试个人热点。多个网络接口时参见 [`--ip` 参数](docs/接口.md)。可选的异地分享会使用第三方服务，默认关闭。
 
-## 支持范围与隐私
+## 桌面版支持范围与隐私
 
 - 可读取 MP3、WAV、M4A、AAC、FLAC、Ogg、Opus、AIF、AIFF 和 WebM 中可解码的音轨。单文件 3 秒至 12 分钟，最大 512 MiB。接近静音或没有明显音高变化时，可能无法生成谱面。
 - 对 26 秒及以上的曲目，程序会另选音高变化较密集的 25 秒。该片段可能与真实副歌不同，可用 `--clip-start` 指定起点。即使选择片段游玩，导出的游戏也含完整音轨。

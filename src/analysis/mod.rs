@@ -36,7 +36,13 @@ impl Chart {
             && self.beats.windows(2).all(|a| a[0].0 < a[1].0)
     }
 }
+#[cfg(any(test, not(target_arch = "wasm32")))]
 pub fn analyze(raw: &[u8]) -> Result<Chart> {
+    analyze_with_progress(raw, |_| {})
+}
+
+/// The optional observer receives stage progress only, never audio samples.
+pub fn analyze_with_progress(raw: &[u8], progress: impl Fn(usize)) -> Result<Chart> {
     let len = raw.len() / 8;
     ensure!(len >= 3 * RATE, "音频过短，请使用至少 3 秒的音乐。");
     ensure!(
@@ -68,8 +74,8 @@ pub fn analyze(raw: &[u8]) -> Result<Chart> {
         std::mem::swap(&mut mid, &mut side)
     }
     let energy = features::onsets(&mid);
-    let (scores, center, flux) = features::spectra(&mid, &side);
-    let notes = melody::segments(&scores, &center, &flux, &energy)?;
+    let (scores, center, flux) = features::spectra(&mid, &side, &progress);
+    let notes = melody::segments(&scores, &center, &flux, &energy, &progress)?;
     let (beats, bpm) = rhythm::beats(&energy);
     let chart = Chart {
         notes,
@@ -81,6 +87,53 @@ pub fn analyze(raw: &[u8]) -> Result<Chart> {
     Ok(chart)
 }
 
+/// Choose the busiest 25 s window and its densest 2.8 s preview.
+pub fn preview(chart: &Chart, specified: Option<f64>) -> Result<(Option<f64>, f64)> {
+    const CLIP: f64 = 25.0;
+    let events: Vec<_> = chart
+        .notes
+        .windows(2)
+        .filter(|w| w[1].1 != w[0].1)
+        .map(|w| w[1].0 as f64 / 100.)
+        .collect();
+    ensure!(
+        !events.is_empty(),
+        "没有可计分的音高变化，请换一首旋律较清晰的音乐。"
+    );
+    let start = if let Some(s) = specified {
+        let t = format!("{s:.2}").parse::<f64>()?;
+        ensure!(
+            t >= 0. && t <= chart.duration - CLIP,
+            "片段起点超出范围，请预留完整的 25 秒。"
+        );
+        Some(t)
+    } else if chart.duration >= CLIP + 1. {
+        let mut best = (0, 0.);
+        for k in 0..=((chart.duration - CLIP + 0.00099) * 2.) as usize {
+            let t = k as f64 * 0.5;
+            let count =
+                events.partition_point(|&v| v < t + CLIP) - events.partition_point(|&v| v < t);
+            if count > best.0 {
+                best = (count, t)
+            }
+        }
+        Some(best.1)
+    } else {
+        None
+    };
+    let lo = start.unwrap_or(0.);
+    let end = start.map(|v| v + CLIP).unwrap_or(chart.duration);
+    let hits = &events[events.partition_point(|&v| v < lo)..events.partition_point(|&v| v < end)];
+    ensure!(!hits.is_empty(), "这个片段没有音高变化，请调整片段起点。");
+    let mut densest = (0, 0.);
+    for (i, &t) in hits.iter().enumerate() {
+        let count = hits.partition_point(|&v| v < t + 2.8) - i;
+        if count > densest.0 {
+            densest = (count, t)
+        }
+    }
+    Ok((start, densest.1))
+}
 fn argmax(x: &[f64]) -> usize {
     (1..x.len()).fold(0, |best, i| if x[i] > x[best] { i } else { best })
 }

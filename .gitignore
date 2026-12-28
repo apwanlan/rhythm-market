@@ -52,3 +52,4 @@ DerivedData/
 *.tgz
 __pycache__/
 *.pyc
+/web/target/

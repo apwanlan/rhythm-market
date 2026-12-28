@@ -2,7 +2,7 @@ use super::*;
 
 /// Viterbi decoding with the original distance and octave penalties.
 /// We keep a byte per predecessor rather than the whole transition history.
-fn track(scores: &[Scores]) -> (Vec<f64>, Vec<f64>) {
+fn track(scores: &[Scores], progress: &impl Fn(usize)) -> (Vec<f64>, Vec<f64>) {
     let costs: Vec<Scores> = (0..N)
         .map(|i| {
             std::array::from_fn(|j| {
@@ -23,7 +23,10 @@ fn track(scores: &[Scores]) -> (Vec<f64>, Vec<f64>) {
         .collect();
     let mut last = [0f32; N];
     let mut paths = Vec::with_capacity(scores.len());
-    for row in scores {
+    for (index, row) in scores.iter().enumerate() {
+        if index % scores.len().div_ceil(12) == 0 {
+            progress(83 + index * 12 / scores.len());
+        }
         let mut best = [f32::NEG_INFINITY; N];
         let mut prev = [0u8; N];
         for (k, cost) in costs.iter().enumerate() {
@@ -81,8 +84,9 @@ pub(super) fn segments(
     center: &[f64],
     flux: &[f64],
     energy: &[f64],
+    progress: &impl Fn(usize),
 ) -> Result<Vec<(usize, i32)>> {
-    let (p, q) = track(scores);
+    let (p, q) = track(scores, progress);
     let n = p.len();
     let collect = |f: &dyn Fn(usize) -> f64| (0..n).map(f).collect::<Vec<_>>();
     let sm = smooth(&p, 1.05);
