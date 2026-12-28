@@ -1,10 +1,10 @@
 # Rhythm Market · 节奏股市
 
-[中文](README.md) · [Agent instructions](AGENTS.md) · [CLI and MCP (Chinese)](docs/接口.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+**Turn a song into a playable 3D candlestick chart.** Pick a local track in your browser. Rhythm Market maps the melody and beat to a rhythm game you can play right away or save as a single HTML file to play offline and share.
 
-**[Make a game in your browser](https://apwanlan.github.io/rhythm-market/)** · [Download the offline maker](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html)
+**[Make a game in your browser](https://apwanlan.github.io/rhythm-market/)** · [Download the offline maker](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html) · [中文](README.md)
 
-**Turn a local song into a rhythm game you can play offline.** Follow the melody across a 3D candlestick chart. Choose up on orange tiles and down on blue tiles. Hold a direction with the keyboard or use the wheel, taps or a thumb swipe. The player interface and tutorial are in Chinese.
+Your music stays on your device. No installation, account or AI agent required.
 
 <p align="center">
   <a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">
@@ -17,19 +17,27 @@
   <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">Watch the 28-second demo in Chinese and English</a></strong> · MP4 with sound
 </p>
 
-The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaScript player. The result is one HTML file with the music, chart and game inside. The generator needs no hosted model, account or API key.
+## Play your first track
 
-**v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio
+The maker, game and tutorial use Simplified Chinese.
 
-> The plugin ships without songs. Each exported game, chat ZIP and Xcode project contains extractable audio, including the full track even when you play an excerpt. Only use and share material you have the rights to use and distribute. Generation does not start a server or send any files.
+1. **Choose a track (选择音乐).** Try an MP3 or WAV file between 3 seconds and 6 minutes long, up to 50 MB. Other formats depend on your browser.
+2. **Play (试玩).** Choose up on orange tiles and down on blue. Use the arrow keys or mouse wheel on a computer. On a phone, tap the controls or swipe up and down in the lower right. Hit six in a row to turn the track edges purple. Keep that streak going for over five more seconds and they turn gold.
+3. **Save or share.** Download one HTML file (下载游戏) or a ZIP (转发 ZIP). If someone sends you a ZIP, extract it and open `PLAY.html`.
 
-## Browser edition
+You can play directly in a mobile browser. Chat previews may disable the controls. To open a saved game on iPhone, use a local HTML viewer that supports JavaScript and Web Audio. Changing playback speed in the browser edition also changes pitch.
 
-Select a local song (选择音乐), try the game (试玩), then download the HTML (下载游戏) or ZIP (转发 ZIP). No installation, agent, account or API key is required. The interface is in Chinese. Use an MP3 or WAV of 3 seconds to 6 minutes, up to 50 MB. Other formats depend on browser support.
+> **Before sharing** — Rhythm Market ships without songs. Every exported game contains the full audio, even if you only play a 25-second excerpt. Browser exports also retain the original file’s metadata. Check the metadata and make sure you have permission to share the recording. The maker never sends your files automatically.
 
-Audio analysis stays on your device. Exports include the entire original file and its metadata. Check those details and your rights before sharing. Playback speed changes pitch in this edition. For local files on iPhone use an HTML viewer that supports JavaScript and Web Audio.
+[Browser build guide (Chinese)](https://github.com/apwanlan/rhythm-market/blob/main/web/README.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
-## Quick start
+## Desktop and automation
+
+The browser runs the same Rust analyzer as the desktop app through WebAssembly. Use the desktop version for longer tracks, Xcode projects or automation through the CLI and optional MCP server.
+
+**Desktop v0.2.0** · **WanLan_AP** · [Agent instructions](AGENTS.md) · [CLI and MCP (Chinese)](docs/接口.md)
+
+### Desktop quick start
 
 1. Get the matching release ZIP from a trusted source. Check it against `SHA256SUMS.txt` and extract the whole folder. Choose Windows x64, Linux x64/ARM64 or macOS Intel/Apple silicon according to the machine running the generator.
 2. Place a track in `tracks/`. From the folder containing the executable, run the commands for your platform. On Windows, you can also double-click `开始制作.cmd` and select a file.
