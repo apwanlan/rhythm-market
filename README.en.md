@@ -1,5 +1,7 @@
 # Rhythm Market · 节奏股市
 
+**[Latest release](https://github.com/apwanlan/rhythm-market/releases/latest) · [Windows x64 v0.2.0](https://github.com/apwanlan/rhythm-market/releases/download/v0.2.0/RhythmMarket-v0.2.0-windows-x64.zip) · [Agent setup guide (Chinese)](docs/USAGE.md)**
+
 [中文](README.md) · [Agent instructions](AGENTS.md) · [CLI and MCP (Chinese)](docs/接口.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 **Turn a local song into a rhythm game you can play offline.** Follow the melody across a 3D candlestick chart. Choose up on orange tiles and down on blue tiles. Hold a direction with the keyboard or use the wheel, taps or a thumb swipe. The player interface and tutorial are in Chinese.
@@ -16,7 +18,7 @@ The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaSc
 
 ## Quick start
 
-1. Get the matching release ZIP from a trusted source. Check it against `SHA256SUMS.txt` and extract the whole folder. Choose Windows x64, Linux x64/ARM64 or macOS Intel/Apple silicon according to the machine running the generator.
+1. Get the matching ZIP from the [official releases page](https://github.com/apwanlan/rhythm-market/releases/latest). Check it against `SHA256SUMS.txt` and extract the whole folder. Choose Windows x64, Linux x64/ARM64 or macOS Intel/Apple silicon according to the machine running the generator.
 2. Place a track in `tracks/`. From the folder containing the executable, run the commands for your platform. On Windows, you can also double-click `开始制作.cmd` and select a file.
 3. Open the file at the returned `game` path in a browser that supports scripts and audio. Read the notice (用户需知), tick the circle and press 开始游戏. To send a game manually, use the file at `share_file`.
 
@@ -36,7 +38,7 @@ sh install.sh
 
 Setup checks for FFmpeg with libmp3lame and writes local example configurations. If needed it can download a pinned imageio-ffmpeg wheel via curl and verify the SHA-256 checksums of both the wheel and the executable. For offline setup, provide FFmpeg via `RHYTHM_FFMPEG`, the local `tools/` folder or PATH, then run `setup --offline`. Run `doctor` for JSON diagnostics.
 
-For a **source archive** use Rust 1.88+ and a system linker. Run `sh install.sh --build` or `.\install.ps1 -Build` from the folder containing `Cargo.toml`. You can also build with `cargo build --release --locked` and use the executable in `target/release/`. To fetch a matching published build, pass `--repo OWNER/REPO` or `-Repo OWNER/REPO` to the installer. Check the repository identity first.
+For a **source archive** use Rust 1.88+ and a system linker. Run `sh install.sh --build` or `.\install.ps1 -Build` from the folder containing `Cargo.toml`. You can also build with `cargo build --release --locked` and use the executable in `target/release/`. To fetch a matching published build, pass `--repo apwanlan/rhythm-market` or `-Repo apwanlan/rhythm-market` to the installer. Check the repository identity first.
 
 ## Connect an agent
 

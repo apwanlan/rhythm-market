@@ -1,5 +1,7 @@
 # 节奏股市 · Rhythm Market
 
+**[下载最新版](https://github.com/apwanlan/rhythm-market/releases/latest) · [Windows x64 v0.2.0](https://github.com/apwanlan/rhythm-market/releases/download/v0.2.0/RhythmMarket-v0.2.0-windows-x64.zip) · [Agent 使用指南](docs/USAGE.md)**
+
 [English](README.en.md) · [Agent 接入](docs/USAGE.md) · [命令行与 MCP](docs/接口.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
 
 **把一首本地音乐变成一份可离线玩的 HTML 音游。** 旋律上行时选上升，下行时选下降。屏障扫过彩色地格，连中 6 格后歌名和赛道边线变紫，连击状态持续超过 5 秒后变金。
@@ -39,7 +41,7 @@ Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教
 
 ## 安装与运行
 
-从可信的项目发行页下载对应平台的 ZIP，核对 `SHA256SUMS.txt`，完整解压到可写目录。下表的后缀用于选择运行生成器的电脑。拿到 HTML 的玩家无需安装 Rust、FFmpeg 或 Agent。
+从[项目发行页](https://github.com/apwanlan/rhythm-market/releases/latest)下载对应平台的 ZIP，核对 `SHA256SUMS.txt`，完整解压到可写目录。下表的后缀用于选择运行生成器的电脑。拿到 HTML 的玩家无需安装 Rust、FFmpeg 或 Agent。
 
 | 电脑 | 程序包后缀 |
 | --- | --- |

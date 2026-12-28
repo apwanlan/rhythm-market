@@ -4,18 +4,18 @@
 
 只要 Agent 能读所选音频、运行本地程序、把结果文件交还给你，就可以直接调用命令行。首次使用时给它可信的项目地址。只有网页搜索能力的对话助手无法直接运行程序。若 Agent 运行在云端，电脑上的文件路径对它通常不可见。
 
-可以复制下面这段给 Agent，把尖括号内的内容换成实际地址和文件名。
+可以复制下面这段给 Agent，把尖括号内的音频文件换成实际文件名。
 
-> 从我指定的 GitHub 仓库 <仓库链接> 获取 Rhythm Market。只使用这个仓库的发行版或锁定依赖的源码。读取项目 AGENTS.md，选择适合当前操作系统和处理器的版本。使用我提供的 <音频文件> 生成完整的离线游戏和微信、QQ 转发包。核对结果后给我 HTML 和 ZIP。不上传音乐，不启动分享服务，不代发，不更改全局设置。
+> 从我指定的 GitHub 仓库 https://github.com/apwanlan/rhythm-market 获取 Rhythm Market。只使用这个仓库的发行版或锁定依赖的源码。读取项目 AGENTS.md，选择适合当前操作系统和处理器的版本。使用我提供的 <音频文件> 生成完整的离线游戏和微信、QQ 转发包。核对结果后给我 HTML 和 ZIP。不上传音乐，不启动分享服务，不代发，不更改全局设置。
 
 第一次下载需要网络。项目目录内执行安装脚本会准备本地工具和配置示例。音乐放在 tracks 是管理建议，CLI 也可以传所选文件的完整路径。如果需要保留作品，请将完整的 HTML 复制到持久目录。默认生成位置为音乐所在目录下的 out。
 
 | 环境 | 解压对应发行包后 | 从已有源码编译 | 从源码目录获取发行版 |
 | --- | --- | --- | --- |
-| Windows PowerShell | `.\rhythm-market.exe setup` | `.\install.ps1 -Build` | `.\install.ps1 -Repo OWNER/REPO` |
-| Linux、macOS | `sh install.sh` | `sh install.sh --build` | `sh install.sh --repo OWNER/REPO` |
+| Windows PowerShell | `.\rhythm-market.exe setup` | `.\install.ps1 -Build` | `.\install.ps1 -Repo apwanlan/rhythm-market` |
+| Linux、macOS | `sh install.sh` | `sh install.sh --build` | `sh install.sh --repo apwanlan/rhythm-market` |
 
-替换 OWNER/REPO 为你确认的 GitHub 所有者与仓库名。下载方式要求仓库已发布相同版本的 ZIP 与 SHA256SUMS.txt。Windows 脚本使用 PowerShell，Unix 脚本使用 curl、unzip 和 sha256sum 或 shasum。平台限制脚本时可直接使用已解压的可信发行包。源码构建需要 Rust 1.88+ 和相应链接器。如果已有与项目版本匹配的根目录程序，安装脚本会优先复用。更新时请解压到新目录。
+上表使用本项目的正式仓库名 `apwanlan/rhythm-market`。也可直接从[正式发行页](https://github.com/apwanlan/rhythm-market/releases/latest)下载对应平台的 ZIP。下载方式要求仓库已发布相同版本的 ZIP 与 SHA256SUMS.txt。Windows 脚本使用 PowerShell，Unix 脚本使用 curl、unzip 和 sha256sum 或 shasum。平台限制脚本时可直接使用已解压的可信发行包。源码构建需要 Rust 1.88+ 和相应链接器。如果已有与项目版本匹配的根目录程序，安装脚本会优先复用。更新时请解压到新目录。
 
 在没有网络的电脑上，可预先准备含 libmp3lame 的 FFmpeg，然后使用 `setup --offline`。解析顺序依次为 RHYTHM_FFMPEG 指定的本机文件、程序旁的 tools、系统 PATH。使用源码安装脚本时，Windows 的离线开关是 `-Offline`，Unix 为 `--offline`。离线编译还要求本地已有 Cargo 依赖。
 
