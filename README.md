@@ -12,7 +12,7 @@
     </picture>
   </a>
   <br>
-  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">观看 28 秒中英双语演示</a></strong> · 有声 MP4 · <a href="docs/readme-preview.png">手机竖屏截图</a>
+  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">观看 28 秒中英双语演示</a></strong> · 有声 MP4
 </p>
 
 Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教学和计分逻辑装进一个 HTML 文件。你可以自己运行命令，也可以让能执行本地程序的 Agent 代劳。生成器不调用在线模型，无需 API 密钥。玩家只需要能运行 JavaScript 和播放音频的浏览器或本地查看器。
