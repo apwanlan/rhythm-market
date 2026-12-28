@@ -1,10 +1,10 @@
 # 节奏股市 · Rhythm Market
 
-[English](README.en.md) · [Agent 接入](docs/USAGE.md) · [命令行与 MCP](docs/接口.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+**把一首歌变成能玩的 3D K 线图。** 在浏览器里选一首本地音乐，节奏股市会根据旋律和节拍自动生成谱面。你可以马上试玩，也可以把整款音游存成一个 HTML 文件，离线玩或发给朋友。
 
-**[打开网页版，直接用音乐制作游戏](https://apwanlan.github.io/rhythm-market/)**　·　[下载离线制作器](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html)
+**[打开网页版，选一首歌](https://apwanlan.github.io/rhythm-market/)** · [下载离线制作器](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html) · [English](README.en.md)
 
-**把一首本地音乐变成一份可离线玩的 HTML 音游。** 旋律上行时选上升，下行时选下降。屏障扫过彩色地格，连中 6 格后歌名和赛道边线变紫，连击状态持续超过 5 秒后变金。
+音乐只在你的设备上分析，不会上传。无需安装、登录或配置 AI Agent。
 
 <p align="center">
   <a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">
@@ -17,26 +17,30 @@
   <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">观看 28 秒中英双语演示</a></strong> · 有声 MP4
 </p>
 
-Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教学和计分逻辑装进一个 HTML 文件。你可以自己运行命令，也可以让能执行本地程序的 Agent 代劳。生成器不调用在线模型，无需 API 密钥。玩家只需要能运行 JavaScript 和播放音频的浏览器或本地查看器。
+## 试试你的第一首歌
 
-**v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio · HTML / CSS / JavaScript
+1. **选择音乐**　选择一首 3 秒至 6 分钟、最大 50 MB 的本地音频。推荐 MP3 或 WAV，其他格式取决于浏览器。
+2. **试玩**　跟着 K 线走，橙格选上升，蓝格选下降。电脑用方向键或滚轮，手机点按或在右下角上下滑动。连中 6 格，赛道边线变紫。再保持连击超过 5 秒，边线变金。
+3. **保存或分享**　点「下载游戏」保存单个 HTML，或点「转发 ZIP」打包给朋友。收到 ZIP 后先解压，再打开 `PLAY.html`。
 
-> 插件包不附带歌曲。生成的 HTML、转发包和 iPhone 工程都内含可提取的音频。请使用有权处理的素材，转发前确认有相应的传播权限。生成文件不会自动发送给他人。
+手机上可以直接在网页里试玩。微信、QQ 和 iPhone 的文件预览可能无法操作，离线打开请参阅[手机指南](#手机离线玩和分享)。网页版变速时音高也会改变。
 
-## 在浏览器中制作
+> **分享前请留意**　项目不附带歌曲。导出的游戏包含完整音频，即使只玩 25 秒片段也一样。网页版还会保留原文件的元数据，请在转发前检查隐私信息并确认音乐的传播权限。制作器不会自动发送文件。
 
-点“选择音乐”，选一首 3 秒至 6 分钟、最大 50 MB 的本地音频，推荐 MP3 或 WAV。分析完成后点“试玩”，也可以下载单文件 HTML 或转发 ZIP。无需安装程序、配置 Agent 或提供 API 密钥。手机上可以直接在网页内试玩。
+[玩法与计分](#怎么玩) · [网页版说明](https://github.com/apwanlan/rhythm-market/blob/main/web/README.md) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
 
-音乐在本机分析，不会上传。网页导出会保留原始音频和元数据，分享前请确认内容与权限。变速会改变音高。更多格式、手机打开方法和构建步骤见[网页版说明](https://github.com/apwanlan/rhythm-market/blob/main/web/README.md)。
+## 桌面版与自动化
 
-## 第一次使用
+网页版通过 WebAssembly 运行与桌面版相同的 Rust 分析器。想处理更长的曲目、导出 iPhone 工程，或让 Agent 帮你制作游戏，可以使用桌面版。
+
+**桌面版 v0.2.0** · **WanLan_AP** · [安装与运行](#安装与运行) · [Agent 接入](docs/USAGE.md) · [命令行与 MCP](docs/接口.md)
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 在 Windows 上用自己的歌玩 | 解压 Windows x64 程序包，双击 `开始制作.cmd`，选一首歌。生成后浏览器会打开游戏 |
 | 让本地 Agent 帮忙 | 将解压后的项目文件夹作为工作目录，把下方提示词和你选择的音频路径交给它 |
 | 在手机上玩朋友发来的游戏 | 解压转发包，找到 `PLAY.html`，用能运行脚本和音频的查看器打开 |
-| 改进插件或参与开发 | 解压源码包，确认同一层有 `Cargo.toml`、`src/` 和 `LICENSE`，再看[构建与测试](CONTRIBUTING.md) |
+| 改进制作器或参与开发 | 解压源码包，确认同一层有 `Cargo.toml`、`src/` 和 `LICENSE`，再看[构建与测试](CONTRIBUTING.md) |
 
 ### 交给 Agent 的一句话
 
