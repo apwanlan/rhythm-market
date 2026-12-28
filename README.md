@@ -4,13 +4,20 @@
 
 **把一首本地音乐变成一份可离线玩的 HTML 音游。** 旋律上行时选上升，下行时选下降。屏障扫过彩色地格，连中 6 格后歌名和赛道边线变紫，连击状态持续超过 5 秒后变金。
 
+<p align="center">
+  <a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/apwanlan/rhythm-market/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/poster.jpg">
+      <img src="https://raw.githubusercontent.com/apwanlan/rhythm-market/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/preview.webp" width="736" alt="节奏股市演示：从一首歌生成谱面，跟着旋律选择橙色上升或蓝色下降，连击点亮金色赛道">
+    </picture>
+  </a>
+  <br>
+  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">观看 28 秒中英双语演示</a></strong> · 有声 MP4 · <a href="docs/readme-preview.png">手机竖屏截图</a>
+</p>
+
 Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教学和计分逻辑装进一个 HTML 文件。你可以自己运行命令，也可以让能执行本地程序的 Agent 代劳。生成器不调用在线模型，无需 API 密钥。玩家只需要能运行 JavaScript 和播放音频的浏览器或本地查看器。
 
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio · HTML / CSS / JavaScript
-
-<p align="center">
-  <img src="docs/readme-preview.png" width="360" alt="节奏股市游戏画面：霓虹 K 线、屏障、PERFECT 连击提示和上升、下降、滑动操作按钮">
-</p>
 
 > 插件包不附带歌曲。生成的 HTML、转发包和 iPhone 工程都内含可提取的音频。请使用有权处理的素材，转发前确认有相应的传播权限。生成文件不会自动发送给他人。
 
