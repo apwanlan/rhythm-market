@@ -147,7 +147,11 @@ fn salience(mag: &[f64], bank: &[Filter], which: usize) -> (Scores, f64) {
 }
 /// Extract the center-enhanced and full-mix hypotheses. Only two previous band
 /// vectors are needed for spectral flux, even on a 12-minute song.
-pub(super) fn spectra(mid: &[f32], side: &[f32]) -> (Vec<Scores>, Vec<f64>, Vec<f64>) {
+pub(super) fn spectra(
+    mid: &[f32],
+    side: &[f32],
+    progress: &impl Fn(usize),
+) -> (Vec<Scores>, Vec<f64>, Vec<f64>) {
     let n = mid.len() / 160 + 1;
     let bank = filter_bank();
     let mut spectrum = Spectrum::new(4096, 1280);
@@ -161,6 +165,9 @@ pub(super) fn spectra(mid: &[f32], side: &[f32]) -> (Vec<Scores>, Vec<f64>, Vec<
     let mut voices = Vec::with_capacity(n);
     let stereo = side.iter().any(|&v| v != 0.);
     for k in 0..n {
+        if k % n.div_ceil(75) == 0 {
+            progress(8 + k * 75 / n);
+        }
         spectrum.sample(mid, k * 160, &mut a);
         if stereo {
             spectrum.sample(side, k * 160, &mut b)

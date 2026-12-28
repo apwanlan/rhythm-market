@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090c11">
+<meta name="description" content="在浏览器内分析本地音乐，生成可以试玩、下载和分享的单文件 HTML 音游。音乐不上传。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; frame-src blob:; img-src data: blob:; style-src 'unsafe-inline'; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>节奏股市 · Rhythm Market — 在线音游制作</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@ICON@@">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 17.5V5l11-2v12.4M9 8.5l11-2"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.5"/><ellipse cx="16.8" cy="16" rx="3.2" ry="2.5"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5.5v5.6c0 5.3 4.1 9.1 8.2 10.9 4.1-1.8 8.2-5.6 8.2-10.9V5.5L12 2Z"/><path d="m8.6 12 2.3 2.3 4.8-5"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6.4-2-10-1v14q5-1.5 10 1 5-2.5 10-1V5c-3.6-1-7-1-10 1Zm0 0v14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m5 5-5-5-5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" stroke-width="2.2" fill="currentColor"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2 9V5a1 1 0 0 1 1-1h6l3 3h8a1 1 0 0 1 1 1v2M2 10h19.2a1 1 0 0 1 1 1.2l-2 8a1 1 0 0 1-1 .8H4a2 2 0 0 1-2-2Z"/></symbol>
+</svg>
+<header class="wrap">
+  <div class="brand"><img width="37" height="34" alt="" src="data:image/svg+xml;base64,@@ICON@@"><b>节奏股市</b><span>Rhythm Market</span></div>
+  <nav><button id="help"><svg><use href="#book"/></svg>使用指南</button>
+  <a aria-label="GitHub" class="github" href="https://github.com/apwanlan/rhythm-market" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.55v-2.22c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.3-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.2 11.2 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.07.79 2.15v3.23c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .8Z"/></svg><span>GitHub</span></a></nav>
+</header>
+<main class="wrap">
+  <section id="hero">
+    <canvas id="trackArt" aria-hidden="true"></canvas>
+    <div class="copy">
+      <div class="kicker"><i></i><i></i><i></i><i></i><i></i>RHYTHM GAME MAKER</div>
+      <h1>把一首歌<span>变成<span class="mint">音游</span></span></h1>
+      <p>自动识别旋律与节拍，生成离线音游。<br>下载一个 HTML 文件，和朋友一起玩。</p>
+    </div>
+  </section>
+  <section id="box" aria-label="音游制作器">
+    <input type="file" id="files" hidden accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac,.aif,.aiff,.webm">
+    <div id="empty" class="row">
+      <div class="badge"><svg><use href="#music"/></svg></div>
+      <div class="summary">
+        <h2><span class="pc">拖入音乐文件</span><span class="touch">导入本地音乐</span></h2>
+        <p>MP3、WAV、M4A、FLAC 等<span class="sep"> · </span><span class="limit">3 秒至 6 分钟，最大 50 MB</span></p>
+      </div>
+      <button class="primary" id="choose"><svg><use href="#upload"/></svg>选择音乐</button>
+    </div>
+    <div id="busy" class="row" hidden>
+      <div class="badge spin"><svg><use href="#music"/></svg></div>
+      <div class="summary">
+        <div class="progressHead"><h2 id="progressText" role="status">正在读取音乐</h2><b id="percent"></b></div>
+        <progress id="meter" max="100" value="0" aria-label="分析进度"></progress>
+        <p id="pending"></p>
+      </div>
+      <button class="outline" id="cancel">取消</button>
+    </div>
+    <div id="done" hidden>
+      <div class="row">
+        <div class="badge"><svg><use href="#music"/></svg></div>
+        <div class="summary">
+          <div class="songtitle"><h2 id="song"></h2><button id="edit">改名</button></div>
+          <p id="facts"></p>
+        </div>
+        <div class="actions">
+          <button class="outline" id="try"><svg><use href="#play"/></svg>试玩</button>
+          <a class="primary" id="save" download><svg><use href="#download"/></svg>下载游戏</a>
+        </div>
+      </div>
+      <div class="extras"><button id="again">更换音乐</button><span></span><button id="send" hidden>系统分享</button><button id="zip"><svg><use href="#folder"/></svg>转发 ZIP</button></div>
+    </div>
+    <div id="problem" role="alert" hidden></div>
+    <div id="message" role="status" hidden></div>
+    <noscript>请在启用 JavaScript 的浏览器中打开。</noscript>
+  </section>
+  <p id="privacy"><svg><use href="#shield"/></svg><span id="note">音乐仅在本机处理，不会上传</span></p>
+</main>
+<footer class="wrap"><span>© 2026 WanLan_AP</span><span class="footlinks"><button id="usage">使用须知</button><button id="license">MIT 开源许可</button></span></footer>
+<dialog id="guide">
+  <div class="dialogTitle"><h2>使用指南</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <ol>
+    <li><b>选一首歌</b><p>从设备中选择有权使用的音频。优先用 MP3 或 WAV，其他格式取决于浏览器能否解码。分析时请保持此页面打开。</p></li>
+    <li><b>先玩一局</b><p>分析完成后点“试玩”，勾选游戏内的用户需知，跟着教学体验。橙色上升，蓝色下降。曲长达到 26 秒时还可以选 25 秒精选片段。</p></li>
+    <li><b>保存或转发</b><p>下载 HTML，电脑可用浏览器直接打开。给朋友发文件时也可以选“转发 ZIP”，解压后打开 PLAY.html。文件含原音频和元数据，转发前确认有权传播。</p></li>
+  </ol>
+  <p><b>在 iPhone 上</b>，可以直接在这里试玩。要玩收到的 HTML，先存到“文件”，再用能运行 JavaScript 和播放音频的本地 HTML 查看器打开。聊天窗口的文件预览可能无法操作。</p>
+  <p>普通模式使用原速。网页版变速时音高会随速度改变。自动谱面可能与原曲不同。</p>
+</dialog>
+<dialog id="terms">
+  <div class="dialogTitle"><h2>使用须知</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <h3>本地处理</h3><p>选中的音乐和生成的游戏仅在当前设备处理。不会自动上传、发布或发送。在线打开制作器时，托管服务仍会收到网页访问请求。</p>
+  <h3>分享前请确认</h3><p>仅使用你有权处理的音频。导出文件包含可提取的原文件及其元数据，包括可能存在的封面、标签和个人信息。选择片段游玩也会包含全曲。分享前请检查文件内容，确认有权传播。</p>
+  <h3>关于游戏</h3><p>画面含闪光和快速移动的特效，如有不适请停止。游戏中的 K 线呈现旋律，与投资无关。请只打开来源可信的游戏。制作器按 MIT 许可提供，未对识别和设备兼容性作保证。</p>
+</dialog>
+<dialog id="licenses">
+  <div class="dialogTitle"><h2>开源许可</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <pre>@@NOTICES@@</pre>
+</dialog>
+<dialog id="rename">
+  <div class="dialogTitle"><h2>编辑曲目信息</h2><button data-close aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <form id="titleForm">
+    <label>歌名<input type="text" id="title" required maxlength="100" autocomplete="off"></label>
+    <label>艺人（可选）<input type="text" id="artist" maxlength="60" autocomplete="off"></label>
+    <button type="submit" class="primary">保存</button>
+  </form>
+</dialog>
+<dialog id="player" aria-label="试玩"><div class="bar"><span>试玩</span><button data-close><svg><use href="#close"/></svg>退出试玩</button></div><div id="mount"></div></dialog>
+<script type="application/octet-stream" id="wasm">@@WASM@@</script>
+<script type="application/octet-stream" id="template">@@PLAYER@@</script>
+<script type="text/plain" id="worker">@@WORKER@@</script>
+<script>const packetGuide=@@GUIDE@@;</script>
+<script>@@MAIN@@</script>
+<script>@@ART@@</script>
+</body></html>

@@ -2,6 +2,8 @@
 
 [中文](README.md) · [Agent instructions](AGENTS.md) · [CLI and MCP (Chinese)](docs/接口.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
+**[Make a game in your browser](https://apwanlan.github.io/rhythm-market/)** · [Download the offline maker](https://github.com/apwanlan/rhythm-market/raw/refs/heads/gh-pages/index.html)
+
 **Turn a local song into a rhythm game you can play offline.** Follow the melody across a 3D candlestick chart. Choose up on orange tiles and down on blue tiles. Hold a direction with the keyboard or use the wheel, taps or a thumb swipe. The player interface and tutorial are in Chinese.
 
 <p align="center">
@@ -20,6 +22,12 @@ The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaSc
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio
 
 > The plugin ships without songs. Each exported game, chat ZIP and Xcode project contains extractable audio, including the full track even when you play an excerpt. Only use and share material you have the rights to use and distribute. Generation does not start a server or send any files.
+
+## Browser edition
+
+Select a local song (选择音乐), try the game (试玩), then download the HTML (下载游戏) or ZIP (转发 ZIP). No installation, agent, account or API key is required. The interface is in Chinese. Use an MP3 or WAV of 3 seconds to 6 minutes, up to 50 MB. Other formats depend on browser support.
+
+Audio analysis stays on your device. Exports include the entire original file and its metadata. Check those details and your rights before sharing. Playback speed changes pitch in this edition. For local files on iPhone use an HTML viewer that supports JavaScript and Web Audio.
 
 ## Quick start
 
@@ -73,7 +81,7 @@ The default stdio service exposes `generate_game`. Start it with `serve --root <
 
 Both options can be combined. The CLI writes to the audio file's adjacent `out/` folder. MCP writes to `out/` under its configured root. For an iPhone, unzip the chat package and import PLAY.html into an offline HTML viewer with script and audio support. A chat preview may disable scripts. Installing the optional app project on a physical device requires a Mac, Xcode and signing.
 
-## Limits and privacy
+## Desktop limits and privacy
 
 Use a decodable audio file between 3 seconds and 12 minutes, up to 512 MiB. The analyzer estimates the dominant melody and can miss notes in dense mixes. Its automatic 25-second excerpt may differ from the chorus. Tracks of at least 26 seconds qualify for automatic selection.
 

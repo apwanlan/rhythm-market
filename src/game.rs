@@ -1,5 +1,5 @@
 //! Same chart format, rendering template and lead-in for CLI and MCP exports.
-use crate::analysis::{self, Chart, MAX_SECONDS};
+use crate::analysis::{self, preview, Chart, MAX_SECONDS};
 use anyhow::{bail, ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
@@ -16,7 +16,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 // iPhone playback fixes change the player only, not the analysis cache.
 const PLAYER_VERSION: &str = VERSION;
 const LEAD: f64 = 2.5;
-const CLIP: f64 = 25.0;
 const ANALYZER: &str = "rm-0.1.0-1";
 fn yes() -> bool {
     true
@@ -260,51 +259,6 @@ fn analyze(src: &Path, tmp: &Path, root: &Path, cache: bool) -> Result<(Chart, b
         buf.persist(key)?;
     }
     Ok((data, false))
-}
-fn preview(chart: &Chart, specified: Option<f64>) -> Result<(Option<f64>, f64)> {
-    let events: Vec<_> = chart
-        .notes
-        .windows(2)
-        .filter(|w| w[1].1 != w[0].1)
-        .map(|w| w[1].0 as f64 / 100.)
-        .collect();
-    ensure!(
-        !events.is_empty(),
-        "没有可计分的音高变化，请换一首旋律较清晰的音乐。"
-    );
-    let start = if let Some(s) = specified {
-        let t = format!("{s:.2}").parse::<f64>()?;
-        ensure!(
-            t >= 0. && t <= chart.duration - CLIP,
-            "片段起点超出范围，请预留完整的 25 秒。"
-        );
-        Some(t)
-    } else if chart.duration >= CLIP + 1. {
-        let mut best = (0, 0.);
-        for k in 0..=((chart.duration - CLIP + 0.00099) * 2.) as usize {
-            let t = k as f64 * 0.5;
-            let count =
-                events.partition_point(|&v| v < t + CLIP) - events.partition_point(|&v| v < t);
-            if count > best.0 {
-                best = (count, t)
-            }
-        }
-        Some(best.1)
-    } else {
-        None
-    };
-    let lo = start.unwrap_or(0.);
-    let end = start.map(|v| v + CLIP).unwrap_or(chart.duration);
-    let hits = &events[events.partition_point(|&v| v < lo)..events.partition_point(|&v| v < end)];
-    ensure!(!hits.is_empty(), "这个片段没有音高变化，请调整片段起点。");
-    let mut densest = (0, 0.);
-    for (i, &t) in hits.iter().enumerate() {
-        let count = hits.partition_point(|&v| v < t + 2.8) - i;
-        if count > densest.0 {
-            densest = (count, t)
-        }
-    }
-    Ok((start, densest.1))
 }
 fn clean(text: &str, limit: usize) -> String {
     let mut s = String::new();

@@ -1,0 +1,23 @@
+[package]
+name = "rhythm-market-web"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+authors = ["WanLan_AP"]
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "analyzer.rs"
+
+[dependencies]
+anyhow = "1"
+rustfft = { version = "6.4", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+strip = true
+panic = "abort"
