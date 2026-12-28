@@ -8,6 +8,10 @@ Rust 程序分析音高和节拍，把音乐、谱面、三维场景、新手教
 
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio · HTML / CSS / JavaScript
 
+<p align="center">
+  <img src="docs/readme-preview.png" width="360" alt="节奏股市游戏画面：霓虹 K 线、屏障、PERFECT 连击提示和上升、下降、滑动操作按钮">
+</p>
+
 > 插件包不附带歌曲。生成的 HTML、转发包和 iPhone 工程都内含可提取的音频。请使用有权处理的素材，转发前确认有相应的传播权限。生成文件不会自动发送给他人。
 
 ## 第一次使用

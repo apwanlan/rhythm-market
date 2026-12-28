@@ -13,7 +13,7 @@ DEST = ROOT / 'dist'
 VERSION = re.search(r'(?m)^version = "([^"]+)"', (ROOT/'Cargo.toml').read_text(encoding='utf-8'))[1]
 TARGETS = ('linux-x64', 'linux-arm64', 'macos-x64', 'macos-arm64', 'windows-x64')
 DOCS = ['LICENSE', 'README.md', 'README.en.md', 'THIRD_PARTY_NOTICES.txt', 'AGENTS.md',
-        '.agents/skills/rhythm-market/SKILL.md', 'docs/接口.md', 'docs/USAGE.md', 'docs/GITHUB.md', 'CONTRIBUTING.md',
+        '.agents/skills/rhythm-market/SKILL.md', 'docs/接口.md', 'docs/USAGE.md', 'docs/GITHUB.md', 'docs/readme-preview.png', 'CONTRIBUTING.md',
         'tracks/.gitkeep', 'tools/.gitkeep']
 PREFIX = 'RhythmMarket-v'+VERSION+'-'
 

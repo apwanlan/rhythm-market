@@ -8,6 +8,10 @@ The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaSc
 
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio
 
+<p align="center">
+  <img src="docs/readme-preview.png" width="360" alt="Rhythm Market gameplay: neon candlesticks, the barrier, a PERFECT combo, and up, down and swipe controls">
+</p>
+
 > The plugin ships without songs. Each exported game, chat ZIP and Xcode project contains extractable audio, including the full track even when you play an excerpt. Only use and share material you have the rights to use and distribute. Generation does not start a server or send any files.
 
 ## Quick start
