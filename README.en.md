@@ -4,13 +4,20 @@
 
 **Turn a local song into a rhythm game you can play offline.** Follow the melody across a 3D candlestick chart. Choose up on orange tiles and down on blue tiles. Hold a direction with the keyboard or use the wheel, taps or a thumb swipe. The player interface and tutorial are in Chinese.
 
+<p align="center">
+  <a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/apwanlan/rhythm-market/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/poster.jpg">
+      <img src="https://raw.githubusercontent.com/apwanlan/rhythm-market/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/preview.webp" width="736" alt="Rhythm Market turns a song into a playable chart. Choose up on orange and down on blue to turn the track gold.">
+    </picture>
+  </a>
+  <br>
+  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">Watch the 28-second demo in Chinese and English</a></strong> · MP4 with sound · <a href="docs/readme-preview.png">Mobile screenshot</a>
+</p>
+
 The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaScript player. The result is one HTML file with the music, chart and game inside. The generator needs no hosted model, account or API key.
 
 **v0.2.0** · **WanLan_AP** · Rust CLI / MCP stdio
-
-<p align="center">
-  <img src="docs/readme-preview.png" width="360" alt="Rhythm Market gameplay: neon candlesticks, the barrier, a PERFECT combo, and up, down and swipe controls">
-</p>
 
 > The plugin ships without songs. Each exported game, chat ZIP and Xcode project contains extractable audio, including the full track even when you play an excerpt. Only use and share material you have the rights to use and distribute. Generation does not start a server or send any files.
 
