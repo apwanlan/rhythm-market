@@ -12,7 +12,7 @@
     </picture>
   </a>
   <br>
-  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">Watch the 28-second demo in Chinese and English</a></strong> · MP4 with sound · <a href="docs/readme-preview.png">Mobile screenshot</a>
+  <strong><a href="https://github.com/apwanlan/rhythm-market/raw/79a68bd13ff0f33bdd47856f24df6f5dbb3a50f6/docs/showcase/rhythm-market-zh-en.mp4">Watch the 28-second demo in Chinese and English</a></strong> · MP4 with sound
 </p>
 
 The Rust CLI and MCP server use the same local analyzer and HTML, CSS and JavaScript player. The result is one HTML file with the music, chart and game inside. The generator needs no hosted model, account or API key.

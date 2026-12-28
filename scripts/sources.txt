@@ -27,7 +27,6 @@ assets/verdict.js
 docs/GITHUB.md
 docs/RELEASE.md
 docs/USAGE.md
-docs/readme-preview.png
 docs/接口.md
 install.ps1
 install.sh
