@@ -1,66 +1,82 @@
-name: Publish Rhythm Market v0.3.0
+name: Check and package Rhythm Market
 on:
+  pull_request:
   push:
-    branches: [release/v0.3.0]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft release from the tested main branch
+        type: boolean
+        required: true
+        default: false
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
-  publish:
-    if: github.repository == 'apwanlan/rhythm-market' && github.ref == 'refs/heads/release/v0.3.0'
-    name: Publish the reviewed v0.3.0 draft
+  check:
+    name: Offline maker and game
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the files offered for download
+        run: |
+          node tests/web.cjs
+          node tests/standalone.cjs
+          node tests/gameplay.cjs
+          python3 scripts/package.py
+          (cd release && sha256sum --check SHA256SUMS.txt)
+      - name: Install Rust and the WebAssembly target
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown --no-self-update
+          rustup override set 1.88.0
+      - name: Test the analyzer and rebuild both makers
+        run: |
+          cargo fmt --manifest-path web/Cargo.toml --check
+          cargo clippy --manifest-path web/Cargo.toml --locked --target wasm32-unknown-unknown -- -D warnings
+          cargo test --manifest-path web/Cargo.toml --locked
+          python3 web/build.py
+          node tests/web.cjs
+          node tests/standalone.cjs
+          node tests/gameplay.cjs
+      - name: Upload the verified standalone files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rhythm-market-offline
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: Prepare draft for review
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.draft
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: write
-    env:
-      TARGET: 646d98ee4b7172dbc74a393b52af2162ed17f2a7
     steps:
-      - name: Check the tested revision and all three reviewed assets
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: rhythm-market-offline
+          path: release
+      - name: Create an unpublished release with the verified files
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
           set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$repo/commits/main" --jq .sha)" = "$TARGET"
-          gh api "$repo/releases/502125596" > draft.json
-          jq -e '
-            .id == 502125596 and .tag_name == "v0.3.0" and
-            .target_commitish == env.TARGET and .prerelease == false and
-            .name == "节奏股市 v0.3.0 · Rhythm Market — Web & Offline" and
-            (.assets | length == 3) and
-            ([.assets[] | select(.state == "uploaded") | {key: .name, value: .digest}] | from_entries) == {
-              "RhythmMarket-Offline-Maker.html": "sha256:6965c9adc780b2470720bf42a2885947e6059682d7265eb69201924c7dbeb93e",
-              "RhythmMarket-v0.3.0-Offline.zip": "sha256:0daa717ecfca36dbc8adc0e7da1937f371cc18e0b03f19efc3eebcd2abb8d33b",
-              "SHA256SUMS.txt": "sha256:dca7d740ac536330f21a1ae61934a65692420f756f4da670333dbc43daf91160"
-            }
-          ' draft.json
-          if jq -e '.draft' draft.json; then
-            jq -e '.updated_at == "2026-12-29T09:08:19Z"' draft.json
-            gh api "$repo/git/matching-refs/tags/v0.3.0" |
-              jq -e 'all(.[]; .ref != "refs/tags/v0.3.0" or .object.sha == env.TARGET)'
-            gh api --method PATCH "$repo/releases/502125596" \
-              -f target_commitish="$TARGET" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url
-          fi
-          test "$(gh api "$repo/releases/latest" --jq .id)" = 502125596
-          test "$(gh api "$repo/commits/v0.3.0" --jq .sha)" = "$TARGET"
-      - name: Download the public files without credentials and verify both distribution paths
-        shell: bash
-        run: |
-          set -euo pipefail
-          base=https://github.com/apwanlan/rhythm-market/releases/download/v0.3.0
-          maker=RhythmMarket-Offline-Maker.html
-          archive=RhythmMarket-v0.3.0-Offline.zip
-          fetch() {
-            curl --proto '=https' -fsSL --max-time 40 --retry 4 --retry-delay 3 --retry-all-errors "$1" -o "$2"
-          }
-          fetch "$base/SHA256SUMS.txt" SHA256SUMS.txt
-          echo "dca7d740ac536330f21a1ae61934a65692420f756f4da670333dbc43daf91160  SHA256SUMS.txt" | sha256sum --check
-          fetch "$base/$maker" "$maker"
-          fetch "$base/$archive" "$archive"
-          sha256sum --check SHA256SUMS.txt
-          unzip -p "$archive" "$maker" | cmp - "$maker"
-          fetch "https://apwanlan.github.io/rhythm-market/$maker" website.html
-          cmp website.html "$maker"
-          echo "Verified GitHub Pages, the standalone HTML, and the copy inside the ZIP."
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("web/Cargo.toml","rb"))["package"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          cmp release/RhythmMarket-Offline-Maker.html dist/web/RhythmMarket-Offline-Maker.html
+          gh release create "v$version" --target "$GITHUB_SHA" --draft \
+            --title "节奏股市 v$version · Rhythm Market — Web & Offline" \
+            --notes-file docs/RELEASE.md release/RhythmMarket-Offline-Maker.html \
+            "release/RhythmMarket-v$version-Offline.zip" release/SHA256SUMS.txt
