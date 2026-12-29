@@ -2,6 +2,8 @@
 import base64
 import html
 import json
+import os
+import shlex
 import re
 import subprocess
 from pathlib import Path
@@ -39,7 +41,7 @@ def player():
 
 
 def notices():
-    # Reuse the notices already audited for the desktop release, by exact version.
+    # Require a notice matching each exact dependency version.
     text = read(ROOT/'THIRD_PARTY_NOTICES.txt')
     locked = re.findall(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"',read(HERE/'Cargo.lock'))
     sections = re.split(r'(?m)(?=^--- [^\n]+ v\d)',text)
@@ -55,22 +57,44 @@ def notices():
     return '\n\n'.join(result)
 
 
+def build_env():
+    # Remap local build directories in Rust panic messages embedded in Wasm.
+    env = os.environ.copy()
+    if 'CARGO_ENCODED_RUSTFLAGS' in env:
+        flags = env['CARGO_ENCODED_RUSTFLAGS'].split(chr(31))
+    else:
+        flags = shlex.split(env.pop('RUSTFLAGS', ''))
+    dirs = [(Path(env.get('CARGO_HOME', Path.home()/'.cargo')), 'cargo'),
+            (Path(env.get('RUSTUP_HOME', Path.home()/'.rustup')), 'rustup'),
+            (ROOT, 'rhythm-market')]
+    flags.extend(f'--remap-path-prefix={base.resolve()}={alias}' for base, alias in dirs)
+    env['CARGO_ENCODED_RUSTFLAGS'] = chr(31).join(flags)
+    return env
+
+
 def main():
     target = 'wasm32-unknown-unknown'
     cmd = ['cargo','build','--locked','--release','--target',target,'--manifest-path',str(HERE/'Cargo.toml'),
            '--target-dir',str(HERE/'target')]
-    subprocess.run(cmd, cwd=ROOT, check=True)
+    subprocess.run(cmd, cwd=ROOT, env=build_env(), check=True)
     wasm = (HERE/'target'/target/'release'/'rhythm_market_web.wasm').read_bytes()
-    data = dict(WASM=b64(wasm), PLAYER=b64(player().encode()), ICON=b64((ASSETS/'market.svg').read_bytes()),
+    version = re.search(r'^version = "([0-9.]+)"', read(HERE/'Cargo.toml'), re.M)[1]
+    data = dict(VERSION=version, WASM=b64(wasm), PLAYER=b64(player().encode()), ICON=b64((ASSETS/'market.svg').read_bytes()),
                 WORKER=read(HERE/'worker.js'), STYLE=read(HERE/'style.css'), ART=read(HERE/'art.js'),
                 MAIN=read(HERE/'main.js'), NOTICES=html.escape(notices()),
                 GUIDE=json.dumps(asset('packet-guide.txt'),ensure_ascii=False).replace('<',r'\u003c'))
-    index = re.sub(r'@@([A-Z]+)@@',lambda m:data[m[1]],read(HERE/'index.html.in'))
-    OUT.mkdir(parents=True,exist_ok=True)
-    path = OUT/'index.html'
-    path.write_bytes(index.encode())
+    template = read(HERE/'index.html.in')
+    OUT.mkdir(parents=True, exist_ok=True)
+    for local, name in ((False, 'index.html'), (True, 'RhythmMarket-Offline-Maker.html')):
+        page = dict(data,
+                    LINKS='' if local else read(HERE/'online-links.html'),
+                    MODE=' data-offline' if local else '',
+                    LABEL='离线制作器' if local else '音游制作器')
+        index = re.sub(r'@@([A-Z]+)@@', lambda m: page[m[1]], template)
+        path = OUT/name
+        path.write_bytes(index.encode())
+        print(f'{name}   {path.stat().st_size:,} bytes   WebAssembly {len(wasm):,} bytes')
     (OUT/'.nojekyll').write_bytes(b'')
-    print(f'{path.name}   {path.stat().st_size:,} bytes   WebAssembly {len(wasm):,} bytes')
 
 
 if __name__ == '__main__':

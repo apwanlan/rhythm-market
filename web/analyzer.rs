@@ -26,9 +26,12 @@ fn chart_for(input: &[f32]) -> anyhow::Result<Vec<u8>> {
     let raw = unsafe {
         std::slice::from_raw_parts(input.as_ptr().cast::<u8>(), std::mem::size_of_val(input))
     };
+    #[cfg(target_arch = "wasm32")]
     extern "C" {
         fn progress(percent: usize);
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    unsafe fn progress(_: usize) {}
     // The worker supplies a synchronous callback that only posts a number.
     let chart = analysis::analyze_with_progress(raw, |v| unsafe { progress(v) })?;
     let (clip, preview) = analysis::preview(&chart, None)?;

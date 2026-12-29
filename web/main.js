@@ -78,7 +78,7 @@
       audio = await new Offline(2,1,sampleRate).decodeAudioData(await file.arrayBuffer());
     } catch (_) { throw new Error('无法解码这首歌。'+fileHelp); }
     if (audio.sampleRate!==sampleRate) throw new Error('浏览器不能按所需采样率解码，请使用新版浏览器。');
-    if (audio.duration < 3 || audio.duration > maxSeconds) throw new Error('请使用 3 秒到 6 分钟的音频，较长歌曲可以用桌面版制作。');
+    if (audio.duration < 3 || audio.duration > maxSeconds) throw new Error('请选择 3 秒到 6 分钟的音频。较长的歌曲可以先剪成片段再导入。');
     if (audio.numberOfChannels>2) throw new Error('请使用单声道或立体声的音乐。');
     return audio;
   }
@@ -242,5 +242,11 @@
     if(e.dataTransfer.files.length!==1){show('problem','每次请选择一首音乐。');return;}
     generate(e.dataTransfer.files[0]);
   });
+  if (location.protocol === 'file:' || document.documentElement.hasAttribute('data-offline')) {
+    document.title = '节奏股市 · Rhythm Market — 离线制作器';
+    document.querySelectorAll('nav a').forEach(a=>a.hidden=true);
+    el('localBadge').hidden = false;
+    el('howMaker').textContent = '这是可以反复使用的离线制作器。把它留在电脑上，下次双击就能再做一首。“下载游戏”会另存一个含这首音乐的游戏文件。';
+  }
   state('empty');
 })();

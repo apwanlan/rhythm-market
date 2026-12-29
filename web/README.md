@@ -1,35 +1,46 @@
-# 节奏股市网页版
+# 构建与测试 · Build and test
 
-[在线制作](https://apwanlan.github.io/rhythm-market/) · [返回项目](../README.md)
+[在线制作](https://apwanlan.github.io/rhythm-market/) · [中文](../README.md) · [English](../README.en.md)
 
-浏览器通过 Web Audio 把用户指定的音乐解码为 16 kHz 采样，工作线程用 WebAssembly 运行和桌面端相同的 Rust 旋律、节拍和片段分析算法。不同解码器可能在采样点、起始静音和时长上存在少量差异。此页面不需要 Agent、FFmpeg、服务器计算或 API 密钥。
+## 直接使用
 
-## 使用
+电脑上打开 `dist/web/RhythmMarket-Offline-Maker.html` 即可。下载的 HTML 内嵌 WebAssembly、工作线程、游戏模板和许可声明。生成的每款游戏另存为一个 HTML，不依赖制作器。
 
-1. 选取一首自己有权使用的本地音乐，推荐 MP3 或 WAV。浏览器版本支持 3 秒至 6 分钟、最大 50 MB 的单声道或立体声音频。M4A、FLAC 等格式能否打开取决于当前浏览器的解码器。
-2. 生成后可以改歌名和艺人，点击“试玩”进入包含教学的原版游戏。变速通过 Web Audio 实现，音高会随速度变化。25 秒精选片段和全曲使用同一份原始音频。
-3. “下载游戏”保存单个 HTML。“转发 ZIP”保存无压缩的 PLAY.html 和 README.txt。只有设备支持分享该文件类型时才提供系统分享。请先解压再打开。iPhone 文件预览可能禁用脚本，离线游玩需要支持本地 HTML、JavaScript 和 Web Audio 的查看器。
+Open `dist/web/RhythmMarket-Offline-Maker.html` to use the prebuilt maker. Both editions embed the analyzer and game template. Each exported game works independently.
 
-生成的 HTML 包含完整原文件及其元数据。修改歌名只影响游戏展示和导出文件名。分享前请核对封面、标签、隐私与传播权限。网页不提供托管用户游戏或上传歌曲的接口。浏览器访问托管站点时，站点服务方会收到页面访问请求。
+## 源码 · Source
 
-## 构建和检验
+| 路径 | 作用 |
+| --- | --- |
+| `src/analysis/` | Rust 旋律和节拍分析，提取精选片段 / Melody, beats and clip selection |
+| `web/analyzer.rs`、`web/worker.js` | 每首歌独立的 WebAssembly 实例 / One Wasm worker per song |
+| `web/index.html.in`、`web/main.js`、`web/style.css` | 选歌、试听与导出 / Maker UI and export |
+| `web/transport.js`、`assets/` | Web Audio、Canvas 游戏场景、判定与计分 / Playback, rendering and scoring |
+| `dist/web/` | 线上首页和单文件离线版 / Website and standalone download |
 
-以下命令在仓库根目录执行。需要 Rust 1.88 或更高版本、Python 3.9+ 和 Node.js 18+。初次安装目标和 Rust 依赖时需要联网。
+## 重新构建 · Rebuild
+
+准备 Rust 1.88、Python 3.11+ 和 Node.js 18+。第一次安装依赖需联网。以下命令在仓库根目录运行。
+Use Rust 1.88, Python 3.11+ and Node.js 18+. Run these commands at the repository root.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo fmt --manifest-path web/Cargo.toml --check
 cargo clippy --manifest-path web/Cargo.toml --locked --target wasm32-unknown-unknown -- -D warnings
+cargo test --manifest-path web/Cargo.toml --locked
 python3 web/build.py
 node tests/web.cjs
 node tests/gameplay.cjs
-node tests/music.cjs
+node tests/standalone.cjs
+python3 scripts/package.py
 ```
 
-构建脚本将播放器模板、授权声明、图片、脚本、样式和 Wasm 一起写入 `dist/web/index.html`。用浏览器打开这一个文件即可离线制作。源码与桌面版共用 `src/analysis/` 和 `assets/`。网页在 `web/transport.js` 中为原音频提供 2.5 秒准备时间、暂停、变速和片段播放。生成后的游戏只需浏览器运行，不再依赖 Wasm 分析器。
+构建脚本将网站和离线文件写入 `dist/web/`，打包脚本将可下载的 HTML、ZIP 与 SHA256SUMS.txt 写入 `release/`。两个版本的分析和游戏脚本必须一致。静音测试和校准信号不依赖真实歌曲。手工验收时先下载离线制作器，断网后选曲、试玩、另存游戏，在新窗口播放并暂停恢复。
 
-`node tests/web.cjs` 只在内存生成校准信号，检查静音提示、分析进度、片段范围及完整计分。验收浏览器时再检查选择、取消、改名、试玩、暂停恢复、HTML 与 ZIP 导出，并在断网后用新窗口播放保存的文件。不要把任何试验音乐和成品游戏提交到仓库。
+The build writes both editions into `dist/web/`. Packaging creates HTML, ZIP and SHA-256 checksums under `release/`. Tests use generated calibration signals. For a browser check, download the maker, disconnect, choose a track, preview, save, and reopen the game in a new window.
 
-## 维护
+## 发布 · Publishing
 
-主分支存放源码。Pages 从 `gh-pages` 分支根目录发布。修改分析器、页面或游戏模板后重新构建、测试，再将 `dist/web/index.html` 和空的 `.nojekyll` 作为该分支的发布内容，以普通提交更新。主分支的提交不会自动覆盖线上制作器。更新 Rust 依赖后同步核对锁文件和第三方许可。
+把 `dist/web/` 的内容一起部署到 `gh-pages` 根目录。保留已有的 `demo/` 目录。更新演示时，将 `docs/demo.html` 放在 `demo/index.html`，同目录使用 `media/showcase` 分支下的 `docs/showcase/poster.jpg` 与 `docs/showcase/rhythm-market-zh-en.mp4`。向主分支提交代码不会自动发布新版本。
+
+Deploy the contents of `dist/web/` together at the root of `gh-pages`. Keep the demo folder. The player uses `docs/demo.html` as `demo/index.html` and shares a directory with the poster and video from the media branch. A push to main runs checks only. A maintainer can run the workflow manually on main with the draft option to prepare an unpublished release for review.

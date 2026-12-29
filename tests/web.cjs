@@ -19,7 +19,7 @@ function measure(signal) {
   const progress=[];
   const wasm = new WebAssembly.Instance(mod,{env:{progress:v=>progress.push(v)}}).exports;
   assert.equal(wasm.reserve(1),0);
-  assert.equal(wasm.reserve(16000*721),0);
+  assert.equal(wasm.reserve(16000*361),0);
   const offset = wasm.reserve(signal.length/2);
   assert(offset);
   new Float32Array(wasm.memory.buffer, offset,signal.length).set(signal);

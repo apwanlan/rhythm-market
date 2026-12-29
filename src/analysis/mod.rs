@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::f64::consts::TAU;
 
 pub const RATE: usize = 16_000;
-pub const MAX_SECONDS: usize = 720;
+pub const MAX_SECONDS: usize = 360;
 const N: usize = 221;
 type Scores = [f32; N];
 fn pitch(i: usize) -> f64 {
@@ -47,7 +47,7 @@ pub fn analyze_with_progress(raw: &[u8], progress: impl Fn(usize)) -> Result<Cha
     ensure!(len >= 3 * RATE, "音频过短，请使用至少 3 秒的音乐。");
     ensure!(
         len <= MAX_SECONDS * RATE,
-        "当前支持最长 12 分钟，请选取一段后重试。"
+        "当前支持最长 6 分钟，请选取一段后重试。"
     );
     let mut mid = Vec::with_capacity(len);
     let mut side = Vec::with_capacity(len);
