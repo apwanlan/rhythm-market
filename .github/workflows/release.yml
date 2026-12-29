@@ -1,100 +1,82 @@
-name: Test and package Rhythm Market
+name: Check and package Rhythm Market
 on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      draft:
+        description: Prepare a draft release from the tested main branch
+        type: boolean
+        required: true
+        default: false
+
 permissions:
   contents: read
+
 jobs:
-  build:
-    name: ${{ matrix.package }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            package: linux-x64
-          - os: ubuntu-24.04-arm
-            package: linux-arm64
-          - os: windows-2025
-            package: windows-x64
-          - os: macos-15
-            package: macos-arm64
-          - os: macos-15-intel
-            package: macos-x64
-    defaults:
-      run:
-        shell: bash
+  check:
+    name: Offline maker and game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Install Rust
+      - name: Check the files offered for download
         run: |
-          rustup toolchain install 1.88.0 --profile minimal --component rustfmt,clippy --no-self-update
-          rustup override set 1.88.0
-      - name: Check code and build
-        run: |
-          python3 scripts/package.py check --tracked
-          cargo fmt --all -- --check
-          cargo clippy --locked --all-targets -- -D warnings
-          cargo build --release --locked
-      - name: Prepare audio support for tests
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess, pathlib
-          binary = 'target/release/rhythm-market' + ('.exe' if os.name=='nt' else '')
-          result = json.loads(subprocess.check_output([binary, 'setup', '--dir', os.environ['RUNNER_TEMP']]))
-          assert result['runtime']['ok']
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
-              print('RHYTHM_FFMPEG=' + result['runtime']['ffmpeg'], file=env)
-          PY
-      - name: Test Rust and gameplay
-        run: |
-          cargo test --locked
+          node tests/web.cjs
+          node tests/standalone.cjs
           node tests/gameplay.cjs
-          node tests/music.cjs
-      - name: Package and test an offline export
-        env:
-          PACKAGE: ${{ matrix.package }}
+          python3 scripts/package.py
+          (cd release && sha256sum --check SHA256SUMS.txt)
+      - name: Install Rust and the WebAssembly target
         run: |
-          python3 scripts/package.py "$PACKAGE"
-          python3 scripts/smoke.py dist/*-"$PACKAGE".zip
-          if [ "$PACKAGE" = "linux-x64" ]; then python3 scripts/package.py source; fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          rustup toolchain install 1.88.0 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown --no-self-update
+          rustup override set 1.88.0
+      - name: Test the analyzer and rebuild both makers
+        run: |
+          cargo fmt --manifest-path web/Cargo.toml --check
+          cargo clippy --manifest-path web/Cargo.toml --locked --target wasm32-unknown-unknown -- -D warnings
+          cargo test --manifest-path web/Cargo.toml --locked
+          python3 web/build.py
+          node tests/web.cjs
+          node tests/standalone.cjs
+          node tests/gameplay.cjs
+      - name: Upload the verified standalone files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rhythm-${{ matrix.package }}
-          path: dist/*.zip
+          name: rhythm-market-offline
+          path: release/*
           if-no-files-found: error
           retention-days: 7
+
   draft:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    name: Prepare draft for review
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.draft
+    needs: check
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          pattern: rhythm-*
-          path: dist
-          merge-multiple: true
-      - name: Verify release and prepare a private draft
+          name: rhythm-market-offline
+          path: release
+      - name: Create an unpublished release with the verified files
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')
-          test "$TAG" = "v$version"
-          python3 scripts/package.py checksums
-          (cd dist && sha256sum --check SHA256SUMS.txt)
-          gh release create "$TAG" --draft --verify-tag --title "Rhythm Market $TAG" --notes-file docs/RELEASE.md dist/*.zip dist/SHA256SUMS.txt
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("web/Cargo.toml","rb"))["package"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          cmp release/RhythmMarket-Offline-Maker.html dist/web/RhythmMarket-Offline-Maker.html
+          gh release create "v$version" --target "$GITHUB_SHA" --draft \
+            --title "节奏股市 v$version · Rhythm Market — Web & Offline" \
+            --notes-file docs/RELEASE.md release/RhythmMarket-Offline-Maker.html \
+            "release/RhythmMarket-v$version-Offline.zip" release/SHA256SUMS.txt

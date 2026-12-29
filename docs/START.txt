@@ -1,0 +1,16 @@
+节奏股市 · Rhythm Market
+© 2026 WanLan_AP · MIT
+
+1. 完整解压。用电脑上的 Chrome 或 Edge 打开 RhythmMarket-Offline-Maker.html。
+2. 拖入一首你有权使用的音乐，优先选择 MP3 或 WAV（3 秒至 6 分钟，最大 50 MB）。
+3. 点击“试玩”，阅读并勾选用户需知，进入新手教学。
+4. 点击“下载游戏”保存这首歌的独立 HTML 游戏。保留制作器，下次还能继续用。
+5. 点击“转发 ZIP”可打包游戏。游戏中包含整首原曲及其元数据，分享前请确认授权。
+手机推荐打开 https://apwanlan.github.io/rhythm-market/ 。聊天预览可能禁用交互。
+
+1. Extract the archive. Open RhythmMarket-Offline-Maker.html in Chrome or Edge on your computer.
+2. Drop in a track you can use. MP3 or WAV works best (3 seconds to 6 minutes, up to 50 MB).
+3. Click 试玩 to preview. Read and accept the terms to enter the tutorial.
+4. Click 下载游戏 to save the playable HTML. Keep the maker for your next song.
+5. Click 转发 ZIP to package the game. Check your rights before sharing the original audio and metadata.
+On mobile, use https://apwanlan.github.io/rhythm-market/ . Chat previews may block interaction.

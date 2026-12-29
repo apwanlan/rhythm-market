@@ -1,14 +1,19 @@
-## Rhythm Market v0.2.0 · 节奏股市
+**[下载离线制作器 · Download the offline maker](https://github.com/apwanlan/rhythm-market/releases/download/v0.3.0/RhythmMarket-Offline-Maker.html)**　·　[在线制作 · Create online](https://apwanlan.github.io/rhythm-market/)　·　[32 秒双语演示 · Watch demo](https://apwanlan.github.io/rhythm-market/demo/)
 
-Turn local audio into a playable offline rhythm game with a CLI or MCP agent. Local audio analysis, fixed gameplay, self-contained HTML, optional chat ZIP and optional iPhone Xcode project.
+## 一首歌，一局游戏
 
-| 系统 / Platform | ZIP 后缀 / Suffix |
-| --- | --- |
-| Windows 10/11 x64 | windows-x64 |
-| Linux x64 / ARM64 | linux-x64 / linux-arm64 |
-| Apple silicon / Intel Mac | macos-arm64 / macos-x64 |
-| 源码 / Source | Source |
+v0.3.0 提供网页和离线两种制作方式。打开制作器，拖入音乐，等谱面生成后就能试玩。选「下载游戏」保存单曲 HTML，选「转发 ZIP」打包游戏和说明。制作器可以反复用。
 
-解压对应平台的 ZIP，Windows 双击“开始制作.cmd”，macOS 和 Linux 执行 `sh install.sh`。首次缺少 FFmpeg 时需联网下载，已经备好工具可以使用离线模式。请从可信来源获取程序并核对 SHA256SUMS.txt。程序没有商业代码签名。
+- **电脑**　下载约 2.8 MB 的 HTML，用 Chrome 或 Edge 打开，断网也能制作。若下载 HTML 不方便，可选 [ZIP 压缩包](https://github.com/apwanlan/rhythm-market/releases/download/v0.3.0/RhythmMarket-v0.3.0-Offline.zip)，解压后打开同名制作器。
+- **手机**　建议在浏览器里打开网站，右下角上下滑动。iPhone 聊天预览可能无法运行游戏。
+- **选曲**　推荐 MP3、WAV，3 秒至 6 分钟，最大 50 MB。音频在本机处理。导出的游戏内含完整原音频和元数据，分享前请确认传播权限。
 
-The generated HTML embeds the selected track. Only distribute games with the necessary audio rights. No music is included in the software release. The iPhone project is unsigned source and requires a Mac and Xcode. MIT · WanLan_AP.
+## One song, one playable game
+
+Use the website or open the standalone HTML in Chrome or Edge. Drop in a track to generate a level on your device. Choose **试玩** to preview, **下载游戏** to save a game, or **转发 ZIP** to package it with a guide. Keep the maker for your next track.
+
+On phones, start with the website. Chat previews may block playback. MP3 or WAV works best, from 3 seconds to 6 minutes and up to 50 MB. The maker does not upload music. Exported games include the full audio and metadata. Check your rights before sharing.
+
+[校验文件 · SHA256SUMS](https://github.com/apwanlan/rhythm-market/releases/download/v0.3.0/SHA256SUMS.txt) · [旧版桌面工具 · Previous desktop release](https://github.com/apwanlan/rhythm-market/releases/tag/v0.2.0)
+
+© 2026 WanLan_AP · MIT
