@@ -22,9 +22,9 @@ jobs:
             package: linux-arm64
           - os: windows-2025
             package: windows-x64
-          - os: macos-15
+          - os: macos-26
             package: macos-arm64
-          - os: macos-15-intel
+          - os: macos-26-intel
             package: macos-x64
     defaults:
       run:
